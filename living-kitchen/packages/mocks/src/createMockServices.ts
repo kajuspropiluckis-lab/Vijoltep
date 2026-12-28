@@ -80,6 +80,9 @@ function conflict(reason: AppErrorOf<'conflict'>['reason'], message: string) {
   return err<AppErrorOf<'conflict'>>({ code: 'conflict', message, reason });
 }
 
+/** Avoids results such as 640.1999999999999 after subtracting decimals. */
+const subtract = (a: number, b: number) => Math.round((a - b) * 1000) / 1000;
+
 const byId = <T extends { id: string }>(records: T[]) => new Map(records.map((record) => [record.id, record]));
 
 const userConfirmed: Provenance = { source: 'user', confidence: 1, verificationStatus: 'userConfirmed' };
@@ -118,10 +121,10 @@ export function createMockServices({ isEmpty = false, delayMs = 0, failures = {}
       async scanProduct(input) {
         const parsed = parseInput(scanProductInputSchema, input);
         if (!parsed.ok) return parsed;
-        const { barcode, images, scanSessionId } = parsed.data;
-        if (barcode !== undefined && !barcodeSchema.safeParse(barcode).success) {
-          return invalid('barcode', 'Not a valid barcode.');
-        }
+        const { images, scanSessionId } = parsed.data;
+        const parsedBarcode = barcodeSchema.optional().safeParse(parsed.data.barcode);
+        if (!parsedBarcode.success) return invalid('barcode', 'Not a valid barcode.');
+        const barcode = parsedBarcode.data;
 
         const expiryDateCandidates: ScanSession['expiryDateCandidates'] = images.some((image) => image.shows === 'expiry')
           ? [{ date: '2027-01-15', type: 'useBy', rawText: 'USE BY 15.01.2027', confidence: 0.93 }]
@@ -208,6 +211,9 @@ export function createMockServices({ isEmpty = false, delayMs = 0, failures = {}
             if (!products.has(productId)) return notFound('product', productId);
           } else {
             const { nutrition, ...details } = decision.product.product;
+            if (details.barcode !== null && [...products.values()].some(({ barcode }) => barcode === details.barcode)) {
+              return invalid('decision.product.product.barcode', 'The catalog already has this barcode.');
+            }
             productId = save<ProductCatalogEntry>(products, {
               ...details,
               id: nextId('product'),
@@ -341,10 +347,9 @@ export function createMockServices({ isEmpty = false, delayMs = 0, failures = {}
         const parsed = parseInput(consumePantryItemInputSchema, input);
         if (!parsed.ok) return parsed;
         const { pantryItemId, quantity, requestId } = parsed.data;
-        const item = items.get(pantryItemId);
-        if (!item) return notFound('pantryItem', pantryItemId);
-
         const repeated = events.find((event) => event.requestId === requestId);
+        const item = items.get(repeated?.pantryItemId ?? pantryItemId);
+        if (!item) return notFound('pantryItem', pantryItemId);
         if (repeated) return ok({ event: repeated, pantryItem: item });
 
         if (quantity.unit !== item.remainingQuantity.unit) {
@@ -368,7 +373,7 @@ export function createMockServices({ isEmpty = false, delayMs = 0, failures = {}
         const opened = item.openingStatus === 'unopened' ? withOpening(item, event.consumedAt) : item;
         const pantryItem = save(items, {
           ...opened,
-          remainingQuantity: { ...quantity, amount: item.remainingQuantity.amount - quantity.amount },
+          remainingQuantity: { ...quantity, amount: subtract(item.remainingQuantity.amount, quantity.amount) },
           updatedAt: timestamp
         });
         return ok({ event, pantryItem });

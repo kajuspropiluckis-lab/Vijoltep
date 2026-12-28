@@ -32,6 +32,7 @@ else showError(result.error.code);
 
 - `scanProduct` never changes the pantry. Pass `scanSessionId` to add a photo to a scan.
 - `confirmProduct` takes a decision: `addPackage` creates one package; `useExistingPackage` links one already at home. Repeating it for one session returns the same package.
+- A new product with a barcode that is already in the catalog gives a `validation` error. Use the existing product.
 - UI sends no provenance. CORE decides it.
 
 ### services.catalog
@@ -79,7 +80,7 @@ Use `previewNutrition` to show the nutrition of an amount before it is eaten. Do
 | `consumePantryItem()` | `{ event, pantryItem }` | validation, notFound, conflict |
 | `getConsumptionEvents()` | ConsumptionEvent[] | validation |
 
-- Create one `requestId` per user action and reuse it when retrying.
+- Create one `requestId` per user action and reuse it when retrying. A repeated id returns the first event and its package, whatever else the input says.
 - Consuming from an unopened package opens it.
 
 ### services.expiry

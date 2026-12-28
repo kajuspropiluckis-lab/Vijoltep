@@ -30,7 +30,7 @@
     },
     "packages/contracts": {
       "name": "@living-kitchen/contracts",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "zod": "^4.6.7",
       },
