@@ -44,4 +44,4 @@ Services replaced this way do not share data with the mocks. Replace services th
 - **TypeScript source, no build step.** Packages export their `.ts` files. Expo, Bun and TypeScript all read them directly.
 - **Types come from the Zod schemas**, so a type and its validation cannot differ.
 - **Dates and times are strings.** They survive JSON, storage and the network unchanged.
-- **Its own folder.** This repository also holds the Reta grandis website, which is published from the repository root. `living-kitchen/` is listed in `.assetsignore`, so it is not published with the site.
+- **One folder.** Everything lives in `living-kitchen/`. Do not add project files outside it.

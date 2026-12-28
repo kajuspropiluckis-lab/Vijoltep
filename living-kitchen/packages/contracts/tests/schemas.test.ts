@@ -107,6 +107,11 @@ describe('product catalog', () => {
     expect(barcodeSchema.safeParse(barcode).success).toBe(true);
   });
 
+  test('both ways of writing one barcode become the same text', () => {
+    expect(barcodeSchema.parse('036000291452')).toBe('0036000291452');
+    expect(barcodeSchema.parse('0036000291452')).toBe('0036000291452');
+  });
+
   test.each(['4006381333932', '123', '40063813339311', 'ABCDEFGH'])('rejects barcode %s', (barcode) => {
     expect(barcodeSchema.safeParse(barcode).success).toBe(false);
   });

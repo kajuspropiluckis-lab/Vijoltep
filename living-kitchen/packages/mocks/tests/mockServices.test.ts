@@ -149,6 +149,39 @@ describe('errors', () => {
 });
 
 describe('data stays honest', () => {
+  test('decimal amounts stay exact', async () => {
+    const { consumption } = createMockServices();
+    const eat = (requestId: string, amount: number) =>
+      consumption.consumePantryItem({ ...consumeInput, requestId, pantryItemId: 'item-rice-1', quantity: { amount, unit: 'g' } });
+    await eat('first', 0.1);
+    expect(dataOf(await eat('second', 0.2)).pantryItem.remainingQuantity.amount).toBe(640.2);
+  });
+
+  test('a repeated request answers with the package it was about', async () => {
+    const { consumption } = createMockServices();
+    await consumption.consumePantryItem(consumeInput);
+    const repeated = dataOf(await consumption.consumePantryItem({ ...consumeInput, pantryItemId: 'item-milk-2' }));
+    expect([repeated.event.pantryItemId, repeated.pantryItem.id]).toEqual([milk.id, milk.id]);
+  });
+
+  test('one barcode cannot become two products', async () => {
+    const { scanning } = createMockServices();
+    const session = dataOf(await scanning.scanProduct({ barcode: '2000000000039', images: [] }));
+    const product = { barcode: '2000000000015', name: 'Copy', brand: null, packageSize: null, ingredients: null, allergens: null, nutrition: null };
+    const result = await scanning.confirmProduct({
+      scanSessionId: session.id,
+      decision: {
+        kind: 'addPackage',
+        product: { kind: 'new', product },
+        originalQuantity: ml(1000),
+        expiryDate: '2027-01-20',
+        expiryType: 'useBy',
+        storageState: 'refrigerated'
+      }
+    });
+    expect(errorOf(result)).toMatchObject({ code: 'validation', issues: [{ path: 'decision.product.product.barcode' }] });
+  });
+
   test('missing nutrition is null and makes the day incomplete', async () => {
     const { consumption, nutrition } = createMockServices();
     const eat = (pantryItemId: string, amount: number, unit: 'g' | 'pcs') =>

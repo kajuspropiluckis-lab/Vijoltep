@@ -50,7 +50,7 @@ What a product is. It says nothing about the packages someone owns.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | string | |
-| `barcode` | string or null | EAN-8, UPC-A, EAN-13 or GTIN-14 with a valid check digit. |
+| `barcode` | string or null | EAN-8, UPC-A, EAN-13 or GTIN-14 with a valid check digit. UPC-A is stored as EAN-13, with a leading 0. No two entries share a barcode. |
 | `name` | string | |
 | `brand` | string or null | |
 | `packageSize` | Quantity or null | |

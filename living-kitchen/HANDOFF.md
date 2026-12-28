@@ -4,7 +4,7 @@ You build the screens. CORE builds the logic behind them. You can start now: eve
 
 ## Start
 
-Work inside the `living-kitchen/` folder. The rest of the repository is an unrelated website; leave it alone.
+Work only inside the `living-kitchen/` folder.
 
 You need [Bun](https://bun.sh) 1.4 or later.
 
@@ -46,7 +46,7 @@ const today = await services.nutrition.getDailyNutrition(getToday());
 | Recipes | `services.recipes` |
 | Reminders and settings | `services.notifications` |
 
-`packages/mocks/tests/examples.test.ts` shows five complete flows. `docs/API_CONTRACT.md` lists every method and error.
+`packages/mocks/tests/examples.test.ts` shows complete flows, from scanning to recipes. `docs/API_CONTRACT.md` lists every method and error.
 
 ## Files
 
