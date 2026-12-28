@@ -15,7 +15,19 @@ bun run check
 bun run mobile
 ```
 
-`bun run check` runs the type check and all tests. Branch from `main` as `ui/<topic>`.
+`bun run check` runs the type check and all tests.
+
+## Your branch
+
+Work only on the `ui` branch. Create it once, from `main`:
+
+```
+git fetch
+git switch -c ui --no-track origin/main
+git push -u origin ui
+```
+
+CORE works on the `core` branch. You can read it on GitHub to see what is coming, but do not commit to it or merge it into yours. Finished work reaches you through `main`. `docs/WORKSTREAMS.md` has the full rules.
 
 ## What exists
 

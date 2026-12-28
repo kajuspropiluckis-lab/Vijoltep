@@ -22,10 +22,27 @@ UI needs a library, an icon entry in `app.json`, or a missing field? Ask CORE. T
 
 ## Branches
 
-- Branch from `main`: `core/<topic>` or `ui/<topic>`.
-- Merge through a pull request. Nobody commits to `main` directly.
-- Keep branches short. Merge `main` into yours before opening a pull request.
-- Run `bun run check` before every pull request.
+| Branch | Who commits | What it holds |
+| --- | --- | --- |
+| `main` | Nobody directly | Finished work from both. Changes only through a pull request. |
+| `core` | CORE only | CORE's work in progress. |
+| `ui` | UI only | UI's work in progress. |
+
+`core` and `ui` are permanent. Do not delete them after a merge.
+
+- **Look, but do not touch.** Both branches are on GitHub, so each side can read the other's. Never commit to it, and never merge it into yours: finished work arrives through `main`.
+- **Before a pull request:** merge `main` into your branch, run `bun run check`, and confirm that `git diff --stat origin/main...HEAD` lists only files you own.
+- **Merging:** use "Create a merge commit". Squashing makes permanent branches conflict later.
+- **After any merge into `main`:** both sides merge `main` into their branch.
+- Open a pull request as soon as one piece works. Small ones are easier to check.
+
+To see what the other side is doing:
+
+```
+git fetch
+git log --oneline origin/main..origin/core
+git diff origin/main...origin/core
+```
 
 ## Changing a contract
 
