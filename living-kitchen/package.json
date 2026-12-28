@@ -1,0 +1,17 @@
+{
+  "name": "living-kitchen",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "check": "bun run typecheck && bun test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p apps/mobile",
+    "test": "bun test",
+    "mobile": "bun run --cwd apps/mobile start"
+  },
+  "devDependencies": {
+    "@living-kitchen/contracts": "workspace:*",
+    "@living-kitchen/mocks": "workspace:*",
+    "@types/bun": "^1.5.0",
+    "typescript": "~6.0.3"
+  }
+}

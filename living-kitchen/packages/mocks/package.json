@@ -1,0 +1,13 @@
+{
+  "name": "@living-kitchen/mocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@living-kitchen/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "zod": "^4.6.7"
+  }
+}
